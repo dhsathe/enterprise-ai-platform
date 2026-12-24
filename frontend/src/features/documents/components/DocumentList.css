@@ -1,0 +1,132 @@
+.document-list {
+  margin-top: 28px;
+}
+
+.document-list__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.document-list__header h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.document-list__header span {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.document-list__items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.document-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.document-item__information {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.document-item__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  height: 48px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-secondary);
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.document-item__details {
+  min-width: 0;
+}
+
+.document-item__details h4 {
+  overflow-wrap: anywhere;
+  margin: 0 0 5px;
+  font-size: 15px;
+}
+
+.document-item__details p,
+.document-item__details span {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.document-item__details span {
+  display: inline-block;
+  margin-top: 5px;
+}
+
+.document-item__actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.document-item__actions button {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.document-item__actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.document-item__actions .document-item__delete {
+  color: var(--color-error);
+}
+
+.document-list__message,
+.document-list__empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.document-list__empty {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.document-list__empty h3 {
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 600px) {
+  .document-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .document-item__actions {
+    width: 100%;
+  }
+}

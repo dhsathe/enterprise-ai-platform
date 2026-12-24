@@ -1,0 +1,42 @@
+
+.knowledge-base-page {
+  width: 100%;
+}
+
+.knowledge-base-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.knowledge-base-heading h1 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.knowledge-base-heading p {
+  color: var(--color-text-secondary);
+}
+
+.knowledge-base-status {
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  color: var(--color-info);
+  background: #e0f2fe;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.knowledge-base-content {
+  margin-top: 28px;
+  padding: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.knowledge-base-content p {
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
