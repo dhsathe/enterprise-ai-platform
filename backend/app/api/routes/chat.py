@@ -1,9 +1,14 @@
+
+import logging
+
 from fastapi import APIRouter, HTTPException
 
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.services.chat_service import generate_chat_response
 from app.core.config import get_settings
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -24,8 +29,13 @@ async def chat(request: ChatRequest):
             response=response
         )
 
-    except Exception:
+    except Exception as exc:
+        logger.exception(
+            "Chat generation failed. Error type: %s",
+            type(exc).__name__
+        )
+
         raise HTTPException(
             status_code=502,
-            detail="Unable to generate an AI response. Please try again."
-        )
+            detail="Unable to generate an AI response. Check backend logs."
+        ) from exc

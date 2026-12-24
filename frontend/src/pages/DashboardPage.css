@@ -1,0 +1,132 @@
+
+.dashboard-page {
+  width: 100%;
+}
+
+.dashboard-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.dashboard-heading h1 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.dashboard-heading p {
+  color: var(--color-text-secondary);
+}
+
+.dashboard-environment {
+  padding: 7px 12px;
+  border-radius: var(--radius-md);
+  color: var(--color-info);
+  background: #e0f2fe;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dashboard-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.dashboard-overview-card {
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.dashboard-overview-card > span {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.dashboard-overview-card h2 {
+  margin: 12px 0 6px;
+  font-size: 23px;
+}
+
+.dashboard-overview-card p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.dashboard-section-heading {
+  margin: 32px 0 18px;
+}
+
+.dashboard-section-heading h2 {
+  margin-bottom: 6px;
+  font-size: 19px;
+}
+
+.dashboard-section-heading p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.dashboard-module-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.dashboard-module-card {
+  display: block;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: inherit;
+  background: var(--color-surface);
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.dashboard-module-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.dashboard-module-icon {
+  font-size: 28px;
+}
+
+.dashboard-module-card h3 {
+  margin: 14px 0 8px;
+}
+
+.dashboard-module-card p {
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.dashboard-module-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .dashboard-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard-overview,
+  .dashboard-module-grid {
+    grid-template-columns: 1fr;
+  }
+}

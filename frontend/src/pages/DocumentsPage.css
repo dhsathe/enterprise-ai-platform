@@ -1,0 +1,54 @@
+
+.documents-page {
+  width: 100%;
+}
+
+.documents-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.documents-heading h1 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.documents-heading p {
+  color: var(--color-text-secondary);
+}
+
+.documents-heading button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: white;
+  background: var(--color-primary);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.documents-content {
+  margin-top: 28px;
+  padding: 48px 24px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.documents-empty-icon {
+  font-size: 36px;
+}
+
+.documents-content h2 {
+  font-size: 19px;
+}
+
+.documents-content p {
+  max-width: 480px;
+  margin: 0 auto;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}

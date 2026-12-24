@@ -1,0 +1,59 @@
+
+.settings-page {
+  width: 100%;
+}
+
+.settings-page h1 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.settings-description {
+  color: var(--color-text-secondary);
+}
+
+.settings-card {
+  max-width: 750px;
+  margin-top: 28px;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.settings-card h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 18px;
+}
+
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--color-border);
+  font-size: 14px;
+}
+
+.settings-row span {
+  color: var(--color-text-secondary);
+}
+
+.settings-row strong {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .settings-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .settings-row strong {
+    text-align: left;
+  }
+}
