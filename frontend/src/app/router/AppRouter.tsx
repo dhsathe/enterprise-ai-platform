@@ -5,9 +5,9 @@ import { MainLayout } from "../../layouts/MainLayout";
 import { DashboardPage } from "../../pages/DashboardPage";
 import { ChatPage } from "../../pages/ChatPage";
 import { KnowledgeBasePage } from "../../pages/KnowledgeBasePage";
-import { DocumentsPage } from "../../pages/DocumentsPage";
 import { AgentsPage } from "../../pages/AgentsPage";
 import { SettingsPage } from "../../pages/SettingsPage";
+import DocumentsPage from "../../pages/DocumentsPage";
 
 export function AppRouter() {
   return (

@@ -1,24 +1,38 @@
-
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { sendChatMessage } from "../../../services/api/chatApi";
 
-import type {
-  Message,
-  UseChatReturn,
-} from "../types/chat";
+import type { Message, UseChatReturn } from "../types/chat";
 
 export function useChat(): UseChatReturn {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const sendMessage = async (input: string): Promise<void> => {
-    const trimmedMessage: string = input.trim();
+  const requestIdRef = useRef<number>(0);
+  const requestInFlightRef = useRef<boolean>(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
-    if (!trimmedMessage || isLoading) {
+  useEffect(() => {
+    return () => {
+      requestIdRef.current += 1;
+      abortControllerRef.current?.abort();
+    };
+  }, []);
+
+  const sendMessage = useCallback(async (input: string): Promise<void> => {
+    const trimmedMessage = input.trim();
+
+    if (!trimmedMessage || requestInFlightRef.current) {
       return;
     }
+
+    requestInFlightRef.current = true;
+    const requestId = requestIdRef.current + 1;
+    requestIdRef.current = requestId;
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
 
     const userMessage: Message = {
       id: crypto.randomUUID(),
@@ -26,16 +40,16 @@ export function useChat(): UseChatReturn {
       content: trimmedMessage,
     };
 
-    setMessages((previous: Message[]): Message[] => [
-      ...previous,
-      userMessage,
-    ]);
-
+    setMessages((previous) => [...previous, userMessage]);
     setError(null);
     setIsLoading(true);
 
     try {
-      const result = await sendChatMessage(trimmedMessage);
+      const result = await sendChatMessage(trimmedMessage, controller.signal);
+
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
 
       const assistantMessage: Message = {
         id: crypto.randomUUID(),
@@ -43,28 +57,38 @@ export function useChat(): UseChatReturn {
         content: result.response,
       };
 
-      setMessages((previous: Message[]): Message[] => [
-        ...previous,
-        assistantMessage,
-      ]);
+      setMessages((previous) => [...previous, assistantMessage]);
     } catch (err: unknown) {
-      console.error("Chat API error:", err);
+      if (controller.signal.aborted || requestId !== requestIdRef.current) {
+        return;
+      }
 
-      const errorMessage: string =
+      const errorMessage =
         err instanceof Error
           ? err.message
-          : "Unable to connect to AI service.";
+          : "Unable to connect to the AI service.";
 
       setError(errorMessage);
+      console.error("Chat API request failed:", err);
     } finally {
-      setIsLoading(false);
+      if (requestId === requestIdRef.current) {
+        requestInFlightRef.current = false;
+        abortControllerRef.current = null;
+        setIsLoading(false);
+      }
     }
-  };
+  }, []);
 
-  const clearChat = (): void => {
+  const clearChat = useCallback((): void => {
+    requestIdRef.current += 1;
+    requestInFlightRef.current = false;
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+
     setMessages([]);
     setError(null);
-  };
+    setIsLoading(false);
+  }, []);
 
   return {
     messages,

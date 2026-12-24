@@ -1,31 +1,78 @@
+import DocumentList from "../features/documents/components/DocumentList";
+import DocumentUpload from "../features/documents/components/DocumentUpload";
+import { useDocuments } from "../features/documents/hooks/useDocuments";
+
 import "./DocumentsPage.css";
 
-export function DocumentsPage() {
+export default function DocumentsPage() {
+  const {
+    documents,
+    selectedDocument,
+    isLoading,
+    isUploading,
+    isLoadingDetail,
+    deletingDocumentId,
+    error,
+    upload,
+    remove,
+    view,
+    closeDetail,
+  } = useDocuments();
+
   return (
-    <section className="documents-page">
-      <div className="documents-heading">
+    <main className="documents-page">
+      <header className="documents-page__header">
         <div>
-          <h1>Documents</h1>
-          <p>Upload, manage and process PDF, DOCX and TXT documents.</p>
+          <h1>Knowledge Base</h1>
+          <p>
+            Upload and manage documents used by your enterprise AI platform.
+          </p>
         </div>
 
-        <button type="button" disabled>
-          + Upload Document
-        </button>
-      </div>
-
-      <div className="documents-content">
-        <div className="documents-empty-icon" aria-hidden="true">
-          📄
+        <div className="documents-page__count">
+          {documents.length} documents
         </div>
+      </header>
 
-        <h2>No documents available</h2>
+      <DocumentUpload isUploading={isUploading} onUpload={upload} />
 
-        <p>
-          Uploaded documents will appear here after document management is
-          implemented.
-        </p>
-      </div>
-    </section>
+      {error && (
+        <div className="documents-page__error" role="alert">
+          {error}
+        </div>
+      )}
+
+      <DocumentList
+        documents={documents}
+        isLoading={isLoading}
+        deletingDocumentId={deletingDocumentId}
+        onView={view}
+        onDelete={remove}
+      />
+
+      {(isLoadingDetail || selectedDocument) && (
+        <section className="documents-page__detail" aria-live="polite">
+          <div className="documents-page__detail-header">
+            <h3>Document content</h3>
+
+            <button type="button" onClick={closeDetail}>
+              Close
+            </button>
+          </div>
+
+          {isLoadingDetail ? (
+            <p>Loading extracted document text...</p>
+          ) : selectedDocument ? (
+            <>
+              <h4>{selectedDocument.filename}</h4>
+
+              <pre className="documents-page__extracted-text">
+                {selectedDocument.extracted_text}
+              </pre>
+            </>
+          ) : null}
+        </section>
+      )}
+    </main>
   );
 }
