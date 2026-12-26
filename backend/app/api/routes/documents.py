@@ -1,4 +1,3 @@
-
 import logging
 from functools import lru_cache
 from uuid import UUID
@@ -12,6 +11,8 @@ from fastapi import (
 )
 
 from app.schemas.document import (
+    DocumentChunksResponse,
+    DocumentChunkResponse,
     DocumentDeleteResponse,
     DocumentDetailResponse,
     DocumentListResponse,
@@ -107,6 +108,38 @@ async def get_document(
         )
 
     return DocumentDetailResponse.model_validate(record)
+
+
+@router.get(
+    "/documents/{document_id}/chunks",
+    response_model=DocumentChunksResponse,
+)
+async def get_document_chunks(
+    document_id: UUID,
+) -> DocumentChunksResponse:
+    service = get_document_service()
+
+    # Verify the parent document exists before retrieving chunks.
+    document = service.get_document(document_id)
+
+    if document is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Document not found.",
+        )
+
+    records = service.get_document_chunks(document_id)
+
+    chunks = [
+        DocumentChunkResponse.model_validate(record)
+        for record in records
+    ]
+
+    return DocumentChunksResponse(
+        document_id=document_id,
+        total=len(chunks),
+        chunks=chunks,
+    )
 
 
 @router.delete(

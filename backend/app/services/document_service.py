@@ -13,17 +13,15 @@ from docx import Document as DocxDocument
 from app.core.config import get_settings
 from app.repositories.chunk_repository import ChunkRepository
 from app.repositories.document_repository import DocumentRepository
+from app.repositories.embedding_repository import EmbeddingRepository
+from app.services.embedding_service import get_embedding_service
 from app.services.text_chunker import TextChunk, chunk_text
 from app.storage.local_storage import LocalStorage
 
 
 logger = logging.getLogger(__name__)
 
-ALLOWED_EXTENSIONS = {
-    ".pdf",
-    ".docx",
-    ".txt",
-}
+ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt"}
 
 ALLOWED_CONTENT_TYPES = {
     ".pdf": {"application/pdf"},
@@ -55,6 +53,10 @@ class DocumentService:
         )
 
         self.chunk_repository = ChunkRepository(
+            settings.DOCUMENT_DATABASE_PATH
+        )
+
+        self.embedding_repository = EmbeddingRepository(
             settings.DOCUMENT_DATABASE_PATH
         )
 
@@ -141,9 +143,7 @@ class DocumentService:
             ]
 
             table_rows = [
-                " | ".join(
-                    cell.text for cell in row.cells
-                )
+                " | ".join(cell.text for cell in row.cells)
                 for table in document.tables
                 for row in table.rows
             ]
@@ -194,21 +194,36 @@ class DocumentService:
                 "Document could not be divided into text chunks."
             )
 
+        # Generate embeddings before persisting the document.
+        embedding_service = get_embedding_service()
+
+        embeddings = embedding_service.generate_embeddings(
+            [chunk.text for chunk in chunks]
+        )
+
+        if len(embeddings) != len(chunks):
+            raise ValueError(
+                "Embedding count does not match chunk count."
+            )
+
+        embedding_dimension = embedding_service.embedding_dimension
+        model_name = embedding_service.model_name
+
         document_id = uuid4()
 
         created_at = datetime.now(
             timezone.utc
         ).isoformat()
 
-        self.storage.save_original(
-            document_id,
-            extension,
-            content,
-        )
-
         document_created = False
 
         try:
+            self.storage.save_original(
+                document_id,
+                extension,
+                content,
+            )
+
             self.storage.save_extracted_text(
                 document_id,
                 extracted_text,
@@ -229,9 +244,16 @@ class DocumentService:
             self.repository.create(record)
             document_created = True
 
-            self.chunk_repository.create_many(
+            chunk_ids = self.chunk_repository.create_many(
                 document_id,
                 chunks,
+            )
+
+            self.embedding_repository.create_many(
+                chunk_ids=chunk_ids,
+                embeddings=embeddings,
+                model_name=model_name,
+                embedding_dimension=embedding_dimension,
             )
 
         except Exception:
@@ -256,14 +278,14 @@ class DocumentService:
                 )
 
             logger.exception(
-                "Failed to persist document and chunks %s",
+                "Failed to persist document, chunks and embeddings %s",
                 document_id,
             )
 
             raise
 
         logger.info(
-            "Document %s uploaded with %s chunks",
+            "Document %s uploaded with %s chunks and embeddings",
             document_id,
             len(chunks),
         )
@@ -309,6 +331,14 @@ class DocumentService:
             document_id
         )
 
+    def get_document_embedding_count(
+        self,
+        document_id: UUID,
+    ) -> int:
+        return self.embedding_repository.count_by_document(
+            str(document_id)
+        )
+
     def delete_document(
         self,
         document_id: UUID,
@@ -321,7 +351,6 @@ class DocumentService:
         deleted = self.repository.delete(document_id)
 
         if deleted:
-            # SQLite cascade removes associated chunks.
             self.storage.delete_document(
                 document_id,
                 record["storage_extension"],
