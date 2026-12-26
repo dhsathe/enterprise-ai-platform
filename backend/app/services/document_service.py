@@ -332,7 +332,7 @@ class DocumentService:
         )
 
     def get_document_embedding_count(
-        self,
+        self ,
         document_id: UUID,
     ) -> int:
         return self.embedding_repository.count_by_document(
