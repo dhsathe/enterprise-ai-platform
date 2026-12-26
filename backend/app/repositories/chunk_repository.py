@@ -2,7 +2,6 @@
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
 from uuid import UUID, uuid4
 
 from app.services.text_chunker import TextChunk
@@ -17,7 +16,6 @@ class ChunkRepository:
             parents=True,
             exist_ok=True,
         )
-
         self._initialize_database()
 
     def _connect(self) -> sqlite3.Connection:
@@ -38,11 +36,9 @@ class ChunkRepository:
                     start_char INTEGER NOT NULL,
                     end_char INTEGER NOT NULL,
                     created_at TEXT NOT NULL,
-
                     FOREIGN KEY (document_id)
                         REFERENCES documents(id)
                         ON DELETE CASCADE,
-
                     UNIQUE (document_id, chunk_index)
                 )
                 """
@@ -60,9 +56,9 @@ class ChunkRepository:
         self,
         document_id: UUID,
         chunks: list[TextChunk],
-    ) -> None:
+    ) -> list[str]:
         if not chunks:
-            return
+            return []
 
         created_at = datetime.now(timezone.utc).isoformat()
 
@@ -96,10 +92,12 @@ class ChunkRepository:
                 records,
             )
 
+        return [record[0] for record in records]
+
     def get_by_document(
         self,
         document_id: UUID,
-    ) -> list[dict[str, Any]]:
+    ) -> list[dict[str, object]]:
         with self._connect() as connection:
             rows = connection.execute(
                 """

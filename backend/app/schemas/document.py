@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from uuid import UUID
 
@@ -30,3 +29,19 @@ class DocumentListResponse(BaseModel):
 class DocumentDeleteResponse(BaseModel):
     id: UUID
     message: str
+
+
+class DocumentChunkResponse(BaseModel):
+    id: UUID
+    document_id: UUID
+    chunk_index: int
+    chunk_text: str
+    start_char: int
+    end_char: int
+    created_at: datetime
+
+
+class DocumentChunksResponse(BaseModel):
+    document_id: UUID
+    total: int
+    chunks: list[DocumentChunkResponse]
